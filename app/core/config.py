@@ -18,6 +18,7 @@ class Settings(BaseSettings):
         validation_alias="REDIS_URL",
     )
     log_level: str = "INFO"
+    cache_ttl: int = Field(default=3600, validation_alias="CACHE_TTL")
 
 
 settings = Settings()

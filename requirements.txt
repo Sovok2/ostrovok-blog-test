@@ -1,7 +1,14 @@
-fastapi==0.135.1
+fastapi==0.128.0
 uvicorn[standard]==0.42.0
 SQLAlchemy>=2.0
 asyncpg
+greenlet
 alembic
 pydantic
 pydantic-settings
+redis[hiredis]
+
+# testing
+pytest
+pytest-asyncio
+httpx
