@@ -15,7 +15,8 @@ from server.main import app
 
 pytest_plugins = ["pytest_asyncio"]
 
-TEST_DATABASE_URL = settings.database_url.replace("/blog", "/blog_test")
+_url_parts = settings.database_url.rsplit("/", 1)
+TEST_DATABASE_URL = _url_parts[0] + "/blog_test"
 
 @pytest_asyncio.fixture(scope="session")
 async def engine():

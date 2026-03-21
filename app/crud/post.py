@@ -27,14 +27,17 @@ async def create_post(db: AsyncSession, data: PostCreate) -> Post:
     return post
 
 async def update_post(db: AsyncSession, post: Post, data: PostUpdate) -> Post:
-    update_data = data.model_dump(exclude_unset = True)
+    update_data = data.model_dump(exclude_unset=True)
+
+    if not update_data:
+        return post
 
     for field, value in update_data.items():
         setattr(post, field, value)
-    
+
     await db.commit()
     await db.refresh(post)
-    
+
     return post
 
 async def delete_post(db: AsyncSession, post: Post) -> None:

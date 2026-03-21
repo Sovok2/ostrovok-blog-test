@@ -59,3 +59,32 @@ async def test_cache_invalidated_on_delete(client: AsyncClient):
     # Следующий GET должен вернуть 404
     resp = await client.get(f"/posts/{post_id}")
     assert resp.status_code == 404
+
+
+@pytest.mark.asyncio
+async def test_get_nonexistent_post_returns_404(client: AsyncClient):
+    resp = await client.get("/posts/999999")
+    assert resp.status_code == 404
+
+
+@pytest.mark.asyncio
+async def test_update_nonexistent_post_returns_404(client: AsyncClient):
+    resp = await client.patch("/posts/999999", json={"title": "X"})
+    assert resp.status_code == 404
+
+
+@pytest.mark.asyncio
+async def test_delete_nonexistent_post_returns_404(client: AsyncClient):
+    resp = await client.delete("/posts/999999")
+    assert resp.status_code == 404
+
+
+@pytest.mark.asyncio
+async def test_create_post_validation(client: AsyncClient):
+    # Пустой title должен вернуть 422
+    resp = await client.post("/posts/", json={"title": "", "content": "Hello"})
+    assert resp.status_code == 422
+
+    # Пустой content должен вернуть 422
+    resp = await client.post("/posts/", json={"title": "Test", "content": ""})
+    assert resp.status_code == 422

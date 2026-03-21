@@ -2,6 +2,7 @@
 import logging
 from contextlib import asynccontextmanager
 from redis.asyncio import Redis
+from sqlalchemy import text
 from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
 
@@ -39,7 +40,7 @@ async def health_check():
     # Проверяем PostgreSQL
     try:
         async with AsyncSessionLocal() as session:
-            await session.execute(__import__("sqlalchemy").text("SELECT 1"))
+            await session.execute(text("SELECT 1"))
     except Exception:
         status["db"] = "unavailable"
 
