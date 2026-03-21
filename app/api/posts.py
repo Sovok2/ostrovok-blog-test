@@ -39,8 +39,11 @@ async def get_post_route(
     cached = await get_cached_post(post_id)
     if cached:
         await increment_views(db, post_id)
+        # Отдаём views +1 клиенту, но не перезаписываем кэш —
+        # при конкурентных запросах перезапись вызвала бы race condition на счётчике
+        response_data = {**cached, "views": cached.get("views", 0) + 1}
         logger.info("cache HIT for post %d", post_id)
-        return JSONResponse(content=cached, headers={"X-Cache": "HIT"})
+        return JSONResponse(content=response_data, headers={"X-Cache": "HIT"})
 
     # Кэш пуст — идём в PostgreSQL
     post = await get_post(db, post_id)
