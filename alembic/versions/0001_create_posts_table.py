@@ -26,11 +26,9 @@ def upgrade() -> None:
         sa.Column("updated_at", sa.DateTime(timezone=True), server_default=sa.text("now()"), nullable=False),
         sa.PrimaryKeyConstraint("id"),
     )
-    op.create_index("ix_posts_id", "posts", ["id"], unique=False)
     op.create_index("ix_posts_created_at", "posts", ["created_at"], unique=False)
 
 
 def downgrade() -> None:
     op.drop_index("ix_posts_created_at", table_name="posts")
-    op.drop_index("ix_posts_id", table_name="posts")
     op.drop_table("posts")
