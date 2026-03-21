@@ -8,10 +8,10 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.core.config import settings
 
 logger = logging.getLogger(__name__)
-from app.crud.post import get_post, get_posts, create_post, update_post, delete_post, increment_views
+from app.crud.post import get_post, get_posts, create_post, update_post, replace_post, delete_post, increment_views
 from app.db.cache import get_cached_post, set_cached_post, invalidate_post
 from app.db.session import get_db
-from app.schemas.post import PostCreate, PostUpdate, PostResponse
+from app.schemas.post import PostCreate, PostReplace, PostUpdate, PostResponse
 
 router = APIRouter(prefix="/posts", tags=["posts"])
 
@@ -57,18 +57,34 @@ async def get_post_route(
     return JSONResponse(content=post_data, headers={"X-Cache": "MISS"})
 
 @router.put("/{post_id}", response_model=PostResponse)
+async def replace_post_route(
+    post_id: int,
+    data: PostReplace,
+    db: AsyncSession = Depends(get_db),
+) -> PostResponse:
+    # PUT — полная замена, оба поля обязательны
+    post = await get_post(db, post_id)
+    if post is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Post not found")
+
+    replaced = await replace_post(db, post, data)
+    await invalidate_post(post_id)
+
+    return replaced
+
+
+@router.patch("/{post_id}", response_model=PostResponse)
 async def update_post_route(
     post_id: int,
     data: PostUpdate,
     db: AsyncSession = Depends(get_db),
 ) -> PostResponse:
+    # PATCH — частичное обновление, поля опциональны
     post = await get_post(db, post_id)
     if post is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Post not found")
 
     updated = await update_post(db, post, data)
-
-    # Данные изменились — удаляем старый кэш
     await invalidate_post(post_id)
 
     return updated

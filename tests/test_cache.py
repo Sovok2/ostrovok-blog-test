@@ -37,7 +37,7 @@ async def test_cache_invalidated_on_update(client: AsyncClient):
     await client.get(f"/posts/{post_id}")
 
     # Обновляем — кэш должен инвалидироваться
-    await client.put(f"/posts/{post_id}", json={"title": "New title"})
+    await client.patch(f"/posts/{post_id}", json={"title": "New title"})
 
     # Следующий GET должен вернуть новые данные из БД
     resp = await client.get(f"/posts/{post_id}")

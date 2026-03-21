@@ -4,7 +4,7 @@ from sqlalchemy import select, desc, update
 
 #app
 from app.models.post import Post
-from app.schemas.post import PostCreate, PostUpdate
+from app.schemas.post import PostCreate, PostReplace, PostUpdate
 
 async def get_post(db: AsyncSession, post_id: int) -> Post | None:
     result = await db.execute(select(Post).where(Post.id == post_id))
@@ -40,6 +40,13 @@ async def update_post(db: AsyncSession, post: Post, data: PostUpdate) -> Post:
 async def delete_post(db: AsyncSession, post: Post) -> None:
     await db.delete(post)
     await db.commit()
+
+async def replace_post(db: AsyncSession, post: Post, data: PostReplace) -> Post:
+    post.title = data.title
+    post.content = data.content
+    await db.commit()
+    await db.refresh(post)
+    return post
 
 async def increment_views(db: AsyncSession, post_id: int) -> None:
     # Атомарный инкремент — без race condition при параллельных запросах

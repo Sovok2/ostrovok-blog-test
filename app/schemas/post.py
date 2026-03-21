@@ -8,7 +8,14 @@ class PostCreate(BaseModel):
     content: str
 
 
+class PostReplace(BaseModel):
+    # PUT — полная замена, оба поля обязательны
+    title: str
+    content: str
+
+
 class PostUpdate(BaseModel):
+    # PATCH — частичное обновление, все поля опциональны
     title: str | None = None
     content: str | None = None
 
